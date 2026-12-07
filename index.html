@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#27272a">
+  <meta name="description" content="A clear, precise dilution calculator for the lab. Calculate stock volumes, dilution factors, and diluent with automatic unit conversions.">
+  <title>Aliquot — Dilution Calculator</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v7l-5.6 9a1.4 1.4 0 0 0 1.2 2h12.8a1.4 1.4 0 0 0 1.2-2L14 10V3M8 15h8"/></symbol>
+    <symbol id="calculator" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 11h1m6 0h1M8 15h1m6 0h1M8 18h1m6 0h1"/></symbol>
+    <symbol id="history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v5l3 2"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 5v15M12 5C9 3 5 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-2-1-6-1-9 1Z"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V3H3v13h5"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </defs></svg>
+  <div class="page">
+    <main>
+      <section class="calculator-card" aria-labelledby="calculator-heading">
+        <div class="card-heading"><div><span class="heading-icon"><svg><use href="#calculator"/></svg></span><h2 id="calculator-heading">Dilution calculator</h2></div><button class="history-button" id="history-nav"><svg><use href="#history"/></svg>History <span id="history-count">0</span></button></div>
+        <div class="mode-tabs" role="tablist" aria-label="Concentration type"><button role="tab" aria-selected="true" data-mode="mass">Mass / volume</button><button role="tab" aria-selected="false" data-mode="molar">Molar concentration</button><button role="tab" aria-selected="false" data-mode="factor">Dilution factor</button></div>
+        <div class="calculator-layout">
+          <form id="dilution-form" novalidate>
+            <div class="form-top"><label for="solve-for">Calculate</label><div class="select-wrap solve-select"><select id="solve-for"><option value="v1">Volume from stock (V₁)</option><option value="c1">Stock concentration (C₁)</option><option value="c2">Final concentration (C₂)</option><option value="v2">Final solution volume (V₂)</option></select><svg><use href="#chevron"/></svg></div></div>
+            <div class="fields" id="concentration-fields">
+              <div class="field" data-field="c1"><div class="field-label"><label for="c1">Stock concentration</label><span>C₁</span></div><div class="input-group"><input id="c1" name="c1" inputmode="decimal" type="text" value="100" autocomplete="off" spellcheck="false"><div class="select-wrap"><select id="c1-unit" aria-label="Stock concentration mass unit"></select><svg><use href="#chevron"/></svg></div><span class="unit-separator" data-mass-volume aria-hidden="true">/</span><div class="select-wrap" data-mass-volume><select id="c1-volume-unit" aria-label="Stock concentration volume unit"></select><svg><use href="#chevron"/></svg></div></div></div>
+              <div class="field" data-field="v1"><div class="field-label"><label for="v1">Volume from stock</label><span>V₁</span></div><div class="input-group"><input id="v1" name="v1" inputmode="decimal" type="text" placeholder="Calculated" autocomplete="off" spellcheck="false"><div class="select-wrap"><select id="v1-unit" aria-label="Stock volume unit"></select><svg><use href="#chevron"/></svg></div></div></div>
+              <div class="field" data-field="c2"><div class="field-label"><label for="c2">Final concentration</label><span>C₂</span></div><div class="input-group"><input id="c2" name="c2" inputmode="decimal" type="text" value="1" autocomplete="off" spellcheck="false"><div class="select-wrap"><select id="c2-unit" aria-label="Final concentration mass unit"></select><svg><use href="#chevron"/></svg></div><span class="unit-separator" data-mass-volume aria-hidden="true">/</span><div class="select-wrap" data-mass-volume><select id="c2-volume-unit" aria-label="Final concentration volume unit"></select><svg><use href="#chevron"/></svg></div></div></div>
+              <div class="field" data-field="v2"><div class="field-label"><label for="v2">Final solution volume</label><span>V₂</span></div><div class="input-group"><input id="v2" name="v2" inputmode="decimal" type="text" value="10" autocomplete="off" spellcheck="false"><div class="select-wrap"><select id="v2-unit" aria-label="Final volume unit"></select><svg><use href="#chevron"/></svg></div></div></div>
+            </div>
+            <div id="factor-fields" hidden><div class="field"><div class="field-label"><label for="factor">Dilution factor</label><span>DF</span></div><div class="input-group"><input id="factor" type="text" inputmode="decimal" value="100" autocomplete="off"><span class="unit-fixed">fold</span></div></div><div class="field"><div class="field-label"><label for="factor-volume">Final solution volume</label><span>V₂</span></div><div class="input-group"><input id="factor-volume" type="text" inputmode="decimal" value="10" autocomplete="off"><div class="select-wrap"><select id="factor-volume-unit" aria-label="Dilution final volume unit"></select><svg><use href="#chevron"/></svg></div></div></div></div>
+            <p class="error-message" id="form-error" role="alert" hidden></p>
+            <div class="form-actions"><button class="calculate-button" type="submit"><svg><use href="#calculator"/></svg>Calculate</button><button class="reset-button" id="reset-button" type="button" title="Reset calculator"><svg><use href="#reset"/></svg> Reset</button></div>
+          </form>
+          <section class="results" aria-label="Calculation results" aria-live="polite"><div class="result-topline"><span>Results</span><span class="result-status" id="result-status"><svg><use href="#check"/></svg> Calculated</span></div><p class="result-label" id="result-label">Volume from stock</p><div class="primary-result"><span id="result-value">100</span><span id="result-unit">μL</span></div><p class="result-context" id="result-context">Final volume: 10 mL</p><div class="result-divider"></div><div class="result-details"><div><span>Diluent to add</span><strong id="diluent-value">9.9 <small>mL</small></strong></div><div><span>Dilution factor</span><strong id="factor-value">100<small>×</small></strong></div></div><button class="copy-button" id="copy-button"><svg><use href="#copy"/></svg><span>Copy results</span></button><p id="result-warning" class="result-warning" hidden></p></section>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="history-dialog" aria-labelledby="history-title"><div class="dialog-header"><button class="icon-button" data-close="history-dialog" aria-label="Close history"><svg><use href="#close"/></svg></button></div><h2 id="history-title">Recent calculations</h2><div id="history-list"></div><button id="clear-history" class="reset-button">Clear history</button></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

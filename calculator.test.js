@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {calculate,bestVolume,positiveNumber} from './calculator.js';
+const close=(a,b)=>assert.ok(Math.abs(a-b)<=Math.abs(b)*1e-10,`${a} != ${b}`);
+const base={mode:'mass',target:'v1',values:{c1:100,c2:1,v2:10},units:{c1:'mg/mL',c2:'mg/mL',v1:'μL',v2:'mL'}};
+test('100-fold dilution conserves solute and calculates diluent',()=>{const r=calculate(base);close(r.v1,1e-4);close(r.diluent,.0099);close(r.factor,100);close(r.c1*r.v1,r.c2*r.v2);});
+test('TNF-alpha mixed mass units: 10 ug/mL to 50 ng/mL in 2mL',()=>{const r=calculate({...base,values:{c1:10,c2:50,v2:2},units:{...base.units,c1:'μg/mL',c2:'ng/mL'}});close(r.v1,1e-5);close(r.factor,200);});
+test('molar units: 1mM to 500nM in 20mL',()=>{const r=calculate({...base,mode:'molar',values:{c1:1,c2:500,v2:20},units:{c1:'mM',c2:'nM',v1:'μL',v2:'mL'}});close(r.v1,1e-5);close(r.factor,2000);});
+test('all four quantities can be solved',()=>{const values={c1:100,c2:1,v1:100,v2:10};for(const target of ['c1','c2','v1','v2']){const r=calculate({...base,target,values});close(r.c1,100);close(r.c2,1);close(r.v1,1e-4);close(r.v2,.01);}});
+test('direct factor has correct total-volume convention',()=>{const r=calculate({mode:'factor',factor:1000,finalVolume:10,finalVolumeUnit:'mL'});close(r.v1,1e-5);close(r.diluent,.00999);close(r.factor,1000);});
+test('reject invalid, negative, zero, unphysical and overflowing values',()=>{for(const value of ['','0','-1','NaN','Infinity','1,000','1abc','1e999'])assert.throws(()=>positiveNumber(value,'test'));assert.throws(()=>calculate({...base,values:{c1:1,c2:100,v2:10}}));assert.throws(()=>calculate({mode:'factor',factor:.5,finalVolume:10}));assert.throws(()=>calculate({...base,values:{c1:1e-300,c2:1,v2:1e300}}));});
+test('equal concentrations require no diluent',()=>{const r=calculate({...base,values:{c1:1,c2:1,v2:10}});assert.equal(r.diluent,0);assert.equal(r.factor,1);});
+test('volume formatting chooses usable units',()=>{assert.equal(bestVolume(.0001).text,'100 μL');assert.equal(bestVolume(.0099).text,'9.9 mL');assert.equal(bestVolume(1e-8).text,'10 nL');assert.equal(bestVolume(0).text,'0 mL');});
